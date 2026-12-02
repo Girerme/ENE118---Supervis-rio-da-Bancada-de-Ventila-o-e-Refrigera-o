@@ -1,0 +1,81 @@
+<TrendsScreen>:
+    BoxLayout:
+        orientation: "vertical"
+        padding: dp(12)
+        spacing: dp(10)
+
+        # Cabeçalho + seletor de variável + botão de teste
+        BoxLayout:
+            size_hint_y: None
+            height: dp(40)
+            spacing: dp(10)
+
+            Label:
+                text: "TENDÊNCIAS EM TEMPO REAL"
+                bold: True
+                font_size: "15sp"
+                color: 0.15, 0.15, 0.15, 1
+                size_hint_x: 0.35
+                halign: "left"
+                valign: "middle"
+                text_size: self.size
+
+            Spinner:
+                id: var_spinner
+                text: "ve.temperatura (Temp. Saída Ar)"
+                values: root.available_vars
+                size_hint_x: 0.35
+                on_text: root.on_select_variable(self.text)
+
+            Button:
+                id: btn_mock_trend
+                text: "Iniciar Simulação"
+                size_hint_x: 0.18
+                on_release: root.toggle_mock_stream()
+
+            Button:
+                text: "Limpar"
+                size_hint_x: 0.12
+                on_release: root.clear_plot()
+
+        # Área do gráfico ISA-101
+        BoxLayout:
+            orientation: "vertical"
+            padding: dp(12)
+            spacing: dp(6)
+            canvas.before:
+                Color:
+                    rgba: 0.90, 0.90, 0.90, 1
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [6]
+
+            # Sub-cabeçalho: título da variável + valor atual
+            BoxLayout:
+                size_hint_y: None
+                height: dp(28)
+
+                Label:
+                    id: lbl_trend_title
+                    text: "Temperatura na Saída de Ar (°C)"
+                    bold: True
+                    font_size: "14sp"
+                    color: 0.15, 0.15, 0.15, 1
+                    halign: "left"
+                    valign: "middle"
+                    text_size: self.size
+
+                Label:
+                    id: lbl_trend_current
+                    text: "Atual: --"
+                    bold: True
+                    font_size: "15sp"
+                    color: 0.05, 0.15, 0.45, 1
+                    halign: "right"
+                    valign: "middle"
+                    text_size: self.size
+
+            # Canvas do gráfico
+            BoxLayout:
+                id: plot_container

@@ -1,0 +1,4 @@
+kivy
+kivymd
+pymodbus[simulator]
+sqlalchemy
