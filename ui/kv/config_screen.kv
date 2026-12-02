@@ -1,0 +1,257 @@
+<ConfigScreen>:
+    BoxLayout:
+        orientation: "vertical"
+        padding: dp(12)
+        spacing: dp(10)
+
+        Label:
+            text: "CONEXÃO MODBUS TCP E DIAGNÓSTICO DE TAGS"
+            bold: True
+            font_size: "15sp"
+            color: 0.15, 0.15, 0.15, 1
+            size_hint_y: None
+            height: dp(28)
+            halign: "left"
+            valign: "middle"
+            text_size: self.size
+
+        # ==================== PAINEL DE CONEXÃO ====================
+        BoxLayout:
+            orientation: "vertical"
+            size_hint_y: None
+            height: dp(148)
+            padding: dp(10)
+            spacing: dp(8)
+            canvas.before:
+                Color:
+                    rgba: 0.76, 0.76, 0.76, 1
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [6]
+
+            # Linha 1: Perfil + Botões Conectar/Desconectar
+            BoxLayout:
+                size_hint_y: None
+                height: dp(36)
+                spacing: dp(10)
+
+                Label:
+                    text: "Ambiente:"
+                    bold: True
+                    font_size: "13sp"
+                    color: 0.15, 0.15, 0.15, 1
+                    size_hint_x: None
+                    width: dp(80)
+                    halign: "left"
+                    valign: "middle"
+                    text_size: self.size
+
+                Spinner:
+                    id: profile_spinner
+                    text: "SIMULADOR LOCAL"
+                    values: root.profile_labels
+                    size_hint_x: 0.35
+                    on_text: root.on_select_profile(self.text)
+
+                Button:
+                    id: btn_connect
+                    text: "Conectar"
+                    bold: True
+                    size_hint_x: 0.22
+                    on_release: root.request_connect()
+
+                Button:
+                    id: btn_disconnect
+                    text: "Desconectar"
+                    bold: True
+                    size_hint_x: 0.22
+                    disabled: True
+                    on_release: root.request_disconnect()
+
+            # Linha 2: Host, Porta, Unit ID, Scan Time
+            BoxLayout:
+                size_hint_y: None
+                height: dp(56)
+                spacing: dp(10)
+
+                BoxLayout:
+                    orientation: "vertical"
+                    size_hint_x: 0.34
+                    spacing: dp(2)
+                    Label:
+                        text: "Host / IP"
+                        font_size: "11sp"
+                        bold: True
+                        color: 0.15, 0.15, 0.15, 1
+                        size_hint_y: None
+                        height: dp(16)
+                        halign: "left"
+                        text_size: self.size
+                    TextInput:
+                        id: inp_host
+                        multiline: False
+                        font_size: "13sp"
+
+                BoxLayout:
+                    orientation: "vertical"
+                    size_hint_x: 0.20
+                    spacing: dp(2)
+                    Label:
+                        text: "Porta"
+                        font_size: "11sp"
+                        bold: True
+                        color: 0.15, 0.15, 0.15, 1
+                        size_hint_y: None
+                        height: dp(16)
+                        halign: "left"
+                        text_size: self.size
+                    TextInput:
+                        id: inp_port
+                        multiline: False
+                        input_filter: "int"
+                        font_size: "13sp"
+
+                BoxLayout:
+                    orientation: "vertical"
+                    size_hint_x: 0.18
+                    spacing: dp(2)
+                    Label:
+                        text: "Unit ID"
+                        font_size: "11sp"
+                        bold: True
+                        color: 0.15, 0.15, 0.15, 1
+                        size_hint_y: None
+                        height: dp(16)
+                        halign: "left"
+                        text_size: self.size
+                    TextInput:
+                        id: inp_unit_id
+                        multiline: False
+                        input_filter: "int"
+                        font_size: "13sp"
+
+                BoxLayout:
+                    orientation: "vertical"
+                    size_hint_x: 0.28
+                    spacing: dp(2)
+                    Label:
+                        text: "Scan Time (s)"
+                        font_size: "11sp"
+                        bold: True
+                        color: 0.15, 0.15, 0.15, 1
+                        size_hint_y: None
+                        height: dp(16)
+                        halign: "left"
+                        text_size: self.size
+                    TextInput:
+                        id: inp_scan_time
+                        multiline: False
+                        input_filter: "float"
+                        font_size: "13sp"
+
+            # Linha 3: Feedback textual
+            Label:
+                id: lbl_conn_feedback
+                text: "Pronto para conectar. Selecione o perfil desejado."
+                font_size: "12sp"
+                bold: True
+                color: 0.15, 0.15, 0.15, 1
+                size_hint_y: None
+                height: dp(22)
+                halign: "left"
+                valign: "middle"
+                text_size: self.size
+
+        # ==================== TABELA DE DIAGNÓSTICO (25+ TAGS) ====================
+        BoxLayout:
+            orientation: "vertical"
+            padding: dp(10)
+            spacing: dp(6)
+            canvas.before:
+                Color:
+                    rgba: 0.76, 0.76, 0.76, 1
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [6]
+
+            BoxLayout:
+                size_hint_y: None
+                height: dp(32)
+                spacing: dp(10)
+
+                Label:
+                    id: lbl_tags_count
+                    text: "DIAGNÓSTICO DE TAGS MONITORADAS"
+                    bold: True
+                    font_size: "12sp"
+                    color: 0.15, 0.15, 0.15, 1
+                    halign: "left"
+                    valign: "middle"
+                    text_size: self.size
+
+                TextInput:
+                    id: inp_filter_tag
+                    hint_text: "Filtrar por nome ou descrição..."
+                    multiline: False
+                    size_hint_x: 0.42
+                    font_size: "12sp"
+                    on_text: root.filter_tags(self.text)
+
+            # Cabeçalho fixo da tabela
+            BoxLayout:
+                size_hint_y: None
+                height: dp(26)
+                padding: dp(6), 0
+                canvas.before:
+                    Color:
+                        rgba: 0.25, 0.27, 0.30, 1
+                    Rectangle:
+                        pos: self.pos
+                        size: self.size
+
+                Label:
+                    text: "Tag"
+                    bold: True
+                    font_size: "12sp"
+                    size_hint_x: 0.24
+                    halign: "left"
+                    text_size: self.size
+                Label:
+                    text: "End. / Tipo"
+                    bold: True
+                    font_size: "12sp"
+                    size_hint_x: 0.14
+                    halign: "center"
+                    text_size: self.size
+                Label:
+                    text: "Valor"
+                    bold: True
+                    font_size: "12sp"
+                    size_hint_x: 0.16
+                    halign: "right"
+                    text_size: self.size
+                Label:
+                    text: "Unid."
+                    bold: True
+                    font_size: "12sp"
+                    size_hint_x: 0.10
+                    halign: "center"
+                    text_size: self.size
+                Label:
+                    text: "Descrição"
+                    bold: True
+                    font_size: "12sp"
+                    size_hint_x: 0.36
+                    halign: "left"
+                    text_size: self.size
+
+            ScrollView:
+                do_scroll_x: False
+                BoxLayout:
+                    id: tags_table_body
+                    orientation: "vertical"
+                    size_hint_y: None
+                    height: self.minimum_height
+                    spacing: dp(2)
