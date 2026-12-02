@@ -1,0 +1,174 @@
+<HistoryScreen>:
+    BoxLayout:
+        orientation: "vertical"
+        padding: dp(12)
+        spacing: dp(10)
+
+        # Cabeçalho + botão de popular dados de teste
+        BoxLayout:
+            size_hint_y: None
+            height: dp(36)
+            spacing: dp(8)
+
+            Label:
+                text: "HISTÓRICO DE MEDIÇÕES (SQLITE / ORM)"
+                bold: True
+                font_size: "15sp"
+                color: 0.15, 0.15, 0.15, 1
+                halign: "left"
+                valign: "middle"
+                text_size: self.size
+
+            Button:
+                text: "Gerar Dados Teste"
+                size_hint_x: None
+                width: dp(145)
+                on_release: root.seed_mock_history()
+
+        # ==================== BARRA DE FILTROS ====================
+        BoxLayout:
+            size_hint_y: None
+            height: dp(78)
+            padding: dp(8)
+            spacing: dp(8)
+            canvas.before:
+                Color:
+                    rgba: 0.76, 0.76, 0.76, 1
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [6]
+
+            # Variável
+            BoxLayout:
+                orientation: "vertical"
+                size_hint_x: 0.28
+                spacing: dp(4)
+                Label:
+                    text: "Variável"
+                    font_size: "11sp"
+                    bold: True
+                    color: 0.15, 0.15, 0.15, 1
+                    size_hint_y: None
+                    height: dp(16)
+                    halign: "left"
+                    text_size: self.size
+                Spinner:
+                    id: hist_var_spinner
+                    text: "ve.temperatura"
+                    values: root.available_tags
+
+            # Início (DD/MM/AAAA HH:MM)
+            BoxLayout:
+                orientation: "vertical"
+                size_hint_x: 0.22
+                spacing: dp(4)
+                Label:
+                    text: "Início (DD/MM/AAAA HH:MM)"
+                    font_size: "11sp"
+                    bold: True
+                    color: 0.15, 0.15, 0.15, 1
+                    size_hint_y: None
+                    height: dp(16)
+                    halign: "left"
+                    text_size: self.size
+                TextInput:
+                    id: inp_start
+                    multiline: False
+                    font_size: "13sp"
+                    hint_text: "DD/MM/AAAA HH:MM"
+
+            # Fim (DD/MM/AAAA HH:MM)
+            BoxLayout:
+                orientation: "vertical"
+                size_hint_x: 0.22
+                spacing: dp(4)
+                Label:
+                    text: "Fim (DD/MM/AAAA HH:MM)"
+                    font_size: "11sp"
+                    bold: True
+                    color: 0.15, 0.15, 0.15, 1
+                    size_hint_y: None
+                    height: dp(16)
+                    halign: "left"
+                    text_size: self.size
+                TextInput:
+                    id: inp_end
+                    multiline: False
+                    font_size: "13sp"
+                    hint_text: "DD/MM/AAAA HH:MM"
+
+            # Presets rápidos + Consultar
+            BoxLayout:
+                orientation: "vertical"
+                size_hint_x: 0.28
+                spacing: dp(4)
+                BoxLayout:
+                    spacing: dp(4)
+                    size_hint_y: None
+                    height: dp(26)
+                    Button:
+                        text: "15 min"
+                        font_size: "11sp"
+                        on_release: root.apply_preset_minutes(15)
+                    Button:
+                        text: "1 hora"
+                        font_size: "11sp"
+                        on_release: root.apply_preset_minutes(60)
+                    Button:
+                        text: "24 h"
+                        font_size: "11sp"
+                        on_release: root.apply_preset_minutes(1440)
+                Button:
+                    text: "Consultar Histórico"
+                    bold: True
+                    on_release: root.run_query()
+
+        # ==================== INDICADORES RESUMO ====================
+        BoxLayout:
+            size_hint_y: None
+            height: dp(34)
+            padding: dp(10), dp(4)
+            spacing: dp(12)
+            canvas.before:
+                Color:
+                    rgba: 0.88, 0.88, 0.88, 1
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [4]
+
+            Label:
+                id: lbl_hist_status
+                text: "Selecione uma variável e clique em Consultar."
+                font_size: "12sp"
+                bold: True
+                color: 0.15, 0.15, 0.15, 1
+                halign: "left"
+                valign: "middle"
+                text_size: self.size
+
+            Label:
+                id: lbl_hist_stats
+                text: "Registros: 0 | Mín: -- | Média: -- | Máx: --"
+                font_size: "12sp"
+                bold: True
+                color: 0.05, 0.15, 0.45, 1
+                halign: "right"
+                valign: "middle"
+                text_size: self.size
+
+        # ==================== GRÁFICO DO HISTÓRICO ====================
+        BoxLayout:
+            orientation: "vertical"
+            padding: dp(10)
+            canvas.before:
+                Color:
+                    rgba: 0.90, 0.90, 0.90, 1
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [6]
+
+            BoxLayout:
+                id: history_plot_container

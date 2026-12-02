@@ -21,6 +21,7 @@ class SupervisorioApp(MDApp):
         kv_dir = Path(__file__).parent / "kv"
         Builder.load_file(str(kv_dir / "overview_screen.kv"))
         Builder.load_file(str(kv_dir / "trends_screen.kv"))
+        Builder.load_file(str(kv_dir / "history_screen.kv"))
         return Builder.load_file(str(kv_dir / "main_layout.kv"))
 
     def on_start(self):
