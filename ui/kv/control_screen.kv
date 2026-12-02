@@ -1,0 +1,391 @@
+<SectionTitle@Label>:
+    size_hint_y: None
+    height: dp(22)
+    bold: True
+    font_size: "12sp"
+    color: 0.15, 0.15, 0.15, 1
+    halign: "left"
+    valign: "middle"
+    text_size: self.size
+
+<CmdFeedbackLabel@Label>:
+    size_hint_y: None
+    height: dp(22)
+    font_size: "11sp"
+    bold: True
+    color: 0.08, 0.18, 0.45, 1
+    halign: "left"
+    valign: "middle"
+    text_size: self.size
+
+<ControlScreen>:
+    BoxLayout:
+        orientation: "vertical"
+        padding: dp(12)
+        spacing: dp(8)
+
+        # Cabeçalho + aviso de bloqueio quando offline
+        BoxLayout:
+            size_hint_y: None
+            height: dp(32)
+            spacing: dp(10)
+
+            Label:
+                text: "ATUAÇÃO DOS SUBSISTEMAS E SEQUÊNCIA COORDENADA"
+                bold: True
+                font_size: "15sp"
+                color: 0.15, 0.15, 0.15, 1
+                halign: "left"
+                valign: "middle"
+                text_size: self.size
+
+            Label:
+                text: "COMANDOS LIBERADOS" if app.is_connected else "COMANDOS BLOQUEADOS (SEM COMUNICAÇÃO)"
+                size_hint_x: None
+                width: dp(310)
+                bold: True
+                font_size: "12sp"
+                color: (0.15, 0.15, 0.15, 1) if app.is_connected else (0.1, 0.1, 0.1, 1)
+                canvas.before:
+                    Color:
+                        rgba: (0.85, 0.85, 0.85, 1) if app.is_connected else (0.95, 0.75, 0.15, 1)
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [4]
+
+        # Área rolável com os 3 painéis
+        ScrollView:
+            do_scroll_x: False
+
+            BoxLayout:
+                orientation: "vertical"
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(10)
+
+                # ==================== PAINEL 1: VENTILAÇÃO E PARTIDA ====================
+                BoxLayout:
+                    orientation: "vertical"
+                    size_hint_y: None
+                    height: dp(185)
+                    padding: dp(10)
+                    spacing: dp(8)
+                    canvas.before:
+                        Color:
+                            rgba: 0.76, 0.76, 0.76, 1
+                        RoundedRectangle:
+                            pos: self.pos
+                            size: self.size
+                            radius: [6]
+
+                    SectionTitle:
+                        text: "1. VENTILADORES E MÉTODO DE PARTIDA"
+
+                    # Seleções + Liga / Desliga / Reset
+                    BoxLayout:
+                        size_hint_y: None
+                        height: dp(36)
+                        spacing: dp(8)
+
+                        Spinner:
+                            id: sp_fan_type
+                            text: "Axial"
+                            values: ["Axial", "Radial"]
+                            size_hint_x: 0.16
+                            disabled: not app.is_connected
+                            on_text: root.select_fan_type(self.text)
+
+                        Spinner:
+                            id: sp_driver
+                            text: "Inversor"
+                            values: ["Soft-start", "Inversor", "Direta"]
+                            size_hint_x: 0.20
+                            disabled: not app.is_connected
+                            on_text: root.select_driver(self.text)
+
+                        Button:
+                            text: "Ligar"
+                            bold: True
+                            size_hint_x: 0.16
+                            disabled: not app.is_connected
+                            on_release: root.cmd_fan(1)
+
+                        Button:
+                            text: "Desligar"
+                            bold: True
+                            size_hint_x: 0.16
+                            disabled: not app.is_connected
+                            on_release: root.cmd_fan(0)
+
+                        Button:
+                            text: "Reset"
+                            size_hint_x: 0.14
+                            disabled: not app.is_connected
+                            on_release: root.cmd_fan(2)
+
+                    # Ajustes de Frequência e Rampas
+                    BoxLayout:
+                        size_hint_y: None
+                        height: dp(56)
+                        spacing: dp(8)
+
+                        BoxLayout:
+                            orientation: "vertical"
+                            Label:
+                                text: "Freq. Inversor (0-60 Hz)"
+                                font_size: "11sp"
+                                color: 0.15, 0.15, 0.15, 1
+                                size_hint_y: None
+                                height: dp(18)
+                            TextInput:
+                                id: inp_freq
+                                text: "30.0"
+                                multiline: False
+                                input_filter: "float"
+                                disabled: not app.is_connected
+
+                        BoxLayout:
+                            orientation: "vertical"
+                            Label:
+                                text: "Rampa Acel. (10-60 s)"
+                                font_size: "11sp"
+                                color: 0.15, 0.15, 0.15, 1
+                                size_hint_y: None
+                                height: dp(18)
+                            TextInput:
+                                id: inp_acc
+                                text: "10.0"
+                                multiline: False
+                                input_filter: "float"
+                                disabled: not app.is_connected
+
+                        BoxLayout:
+                            orientation: "vertical"
+                            Label:
+                                text: "Rampa Desac. (10-60 s)"
+                                font_size: "11sp"
+                                color: 0.15, 0.15, 0.15, 1
+                                size_hint_y: None
+                                height: dp(18)
+                            TextInput:
+                                id: inp_dcc
+                                text: "10.0"
+                                multiline: False
+                                input_filter: "float"
+                                disabled: not app.is_connected
+
+                        Button:
+                            text: "Aplicar\nAjustes"
+                            bold: True
+                            size_hint_x: 0.65
+                            disabled: not app.is_connected
+                            on_release: root.apply_fan_params()
+
+                    CmdFeedbackLabel:
+                        id: lbl_fan_feedback
+                        text: "Comando: --  |  Retorno CLP: PARADO"
+
+                # ==================== PAINEL 2: REFRIGERAÇÃO, AQUECIMENTO E FLUXO ====================
+                BoxLayout:
+                    orientation: "vertical"
+                    size_hint_y: None
+                    height: dp(235)
+                    padding: dp(10)
+                    spacing: dp(8)
+                    canvas.before:
+                        Color:
+                            rgba: 0.76, 0.76, 0.76, 1
+                        RoundedRectangle:
+                            pos: self.pos
+                            size: self.size
+                            radius: [6]
+
+                    SectionTitle:
+                        text: "2. REFRIGERAÇÃO, AQUECIMENTO E CONTROLE DE FLUXO (FV-01)"
+
+                    # Linha Compressor + Velocidade Scroll + Termostato
+                    BoxLayout:
+                        size_hint_y: None
+                        height: dp(38)
+                        spacing: dp(8)
+
+                        Spinner:
+                            id: sp_compressor
+                            text: "Scroll"
+                            values: ["Scroll", "Hermético"]
+                            size_hint_x: 0.18
+                            disabled: not app.is_connected
+                            on_text: root.select_compressor(self.text)
+
+                        Button:
+                            text: "Ligar Comp."
+                            bold: True
+                            size_hint_x: 0.16
+                            disabled: not app.is_connected
+                            on_release: root.cmd_compressor(True)
+
+                        Button:
+                            text: "Desligar Comp."
+                            size_hint_x: 0.17
+                            disabled: not app.is_connected
+                            on_release: root.cmd_compressor(False)
+
+                        TextInput:
+                            id: inp_scroll_hz
+                            hint_text: "Scroll Hz"
+                            text: "40"
+                            multiline: False
+                            input_filter: "int"
+                            size_hint_x: 0.12
+                            disabled: not app.is_connected
+
+                        Button:
+                            text: "Set Hz"
+                            size_hint_x: 0.11
+                            disabled: not app.is_connected
+                            on_release: root.set_scroll_speed()
+
+                        TextInput:
+                            id: inp_sp_termo
+                            hint_text: "18-30 °C"
+                            text: "22"
+                            multiline: False
+                            input_filter: "int"
+                            size_hint_x: 0.12
+                            disabled: not app.is_connected
+
+                        Button:
+                            text: "Set °C"
+                            size_hint_x: 0.12
+                            disabled: not app.is_connected
+                            on_release: root.set_thermostat()
+
+                    # Linha Aquecedores e Umidificador
+                    BoxLayout:
+                        size_hint_y: None
+                        height: dp(36)
+                        spacing: dp(8)
+
+                        Button:
+                            text: "Ligar AQ-01"
+                            disabled: not app.is_connected
+                            on_release: root.cmd_heater(1, True)
+                        Button:
+                            text: "Desligar AQ-01"
+                            disabled: not app.is_connected
+                            on_release: root.cmd_heater(1, False)
+                        Button:
+                            text: "Ligar AQ-02"
+                            disabled: not app.is_connected
+                            on_release: root.cmd_heater(2, True)
+                        Button:
+                            text: "Desligar AQ-02"
+                            disabled: not app.is_connected
+                            on_release: root.cmd_heater(2, False)
+                        Button:
+                            text: "Ligar Umid."
+                            disabled: not app.is_connected
+                            on_release: root.cmd_humidifier(True)
+                        Button:
+                            text: "Desligar Umid."
+                            disabled: not app.is_connected
+                            on_release: root.cmd_humidifier(False)
+
+                    # Linha Pá de Fluxo FV-01 e Modo PID
+                    BoxLayout:
+                        size_hint_y: None
+                        height: dp(38)
+                        spacing: dp(8)
+
+                        Label:
+                            text: "Modo PID:"
+                            bold: True
+                            font_size: "12sp"
+                            color: 0.15, 0.15, 0.15, 1
+                            size_hint_x: 0.14
+
+                        Spinner:
+                            id: sp_pid_mode
+                            text: "Manual"
+                            values: ["Manual", "Automático"]
+                            size_hint_x: 0.20
+                            disabled: not app.is_connected
+                            on_text: root.select_pid_mode(self.text)
+
+                        Label:
+                            text: "Pá FV-01 (0-100%):"
+                            bold: True
+                            font_size: "12sp"
+                            color: 0.15, 0.15, 0.15, 1
+                            size_hint_x: 0.22
+
+                        TextInput:
+                            id: inp_mv
+                            text: "50.0"
+                            multiline: False
+                            input_filter: "float"
+                            size_hint_x: 0.18
+                            disabled: not app.is_connected
+
+                        Button:
+                            text: "Aplicar Pá (MV)"
+                            bold: True
+                            size_hint_x: 0.26
+                            disabled: not app.is_connected
+                            on_release: root.apply_damper_mv()
+
+                    CmdFeedbackLabel:
+                        id: lbl_sub_feedback
+                        text: "Comando: --  |  Retorno CLP: Comp=PARADO | AQ1=OFF | AQ2=OFF | Umid=OFF"
+
+                # ==================== PAINEL 3: SEQUÊNCIA COORDENADA ====================
+                BoxLayout:
+                    orientation: "vertical"
+                    size_hint_y: None
+                    height: dp(145)
+                    padding: dp(10)
+                    spacing: dp(8)
+                    canvas.before:
+                        Color:
+                            rgba: 0.76, 0.76, 0.76, 1
+                        RoundedRectangle:
+                            pos: self.pos
+                            size: self.size
+                            radius: [6]
+
+                    SectionTitle:
+                        text: "3. SEQUÊNCIA COORDENADA DE OPERAÇÃO E PARADA (PERMISSÕES)"
+
+                    BoxLayout:
+                        size_hint_y: None
+                        height: dp(40)
+                        spacing: dp(10)
+
+                        Button:
+                            text: "Executar Partida Coordenada"
+                            bold: True
+                            disabled: not app.is_connected
+                            on_release: root.run_sequence("start")
+
+                        Button:
+                            text: "Executar Parada Segura"
+                            bold: True
+                            disabled: not app.is_connected
+                            on_release: root.run_sequence("stop")
+
+                    Label:
+                        id: lbl_permissives
+                        text: "Permissões: [Comunicação: --]  [Ventilador Ativo: --]  [Nível Umidificador: --]"
+                        font_size: "12sp"
+                        bold: True
+                        color: 0.15, 0.15, 0.15, 1
+                        size_hint_y: None
+                        height: dp(22)
+                        halign: "left"
+                        valign: "middle"
+                        text_size: self.size
+
+                    CmdFeedbackLabel:
+                        id: lbl_seq_status
+                        text: "Sequência: Aguardando comando do operador."
