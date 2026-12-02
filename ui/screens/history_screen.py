@@ -1,5 +1,4 @@
 from datetime import datetime, timedelta
-import random
 
 from kivy.properties import ListProperty
 from kivymd.uix.screen import MDScreen
@@ -92,23 +91,3 @@ class HistoryScreen(MDScreen):
             "norm_high": hi,
             "alm_high": hi + span * 0.1,
         }
-
-    # ==================== MOCK PARA TESTE DO ORM ====================
-    def seed_mock_history(self):
-        """Insere 30 amostras sintéticas nos últimos 15 minutos para testar o histórico."""
-        now = datetime.now()
-        for i in range(30):
-            ts = now - timedelta(seconds=(30 - i) * 30)
-            self.repo.save_batch(
-                [
-                    {"tag": "ve.temperatura", "value": 24.0 + random.uniform(-2.0, 6.0), "unit": "°C"},
-                    {"tag": "ve.vazao", "value": 350.0 + random.uniform(-40.0, 80.0), "unit": "m³/h"},
-                    {"tag": "ve.velocidade", "value": 9.0 + random.uniform(-1.5, 2.5), "unit": "m/s"},
-                    {"tag": "ve.pit02", "value": 210.0 + random.uniform(-20.0, 35.0), "unit": "psi"},
-                    {"tag": "ve.encoder", "value": 1350.0 + random.uniform(-80.0, 100.0), "unit": "RPM"},
-                ],
-                timestamp=ts,
-            )
-        self.refresh_tag_list()
-        self.apply_preset_minutes(15)
-        self.run_query()

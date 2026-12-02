@@ -1,6 +1,5 @@
 from collections import deque
 from datetime import datetime
-import random
 
 from kivy.clock import Clock
 from kivy.graphics import Color, Line, Rectangle
@@ -190,7 +189,6 @@ class TrendsScreen(MDScreen):
         self.selected_key = self.available_vars[0]
         self.buffers = {meta["tag"]: deque(maxlen=60) for meta in TREND_VARS.values()}
         self._canvas = TrendCanvas()
-        self._mock_event = None
 
     def on_kv_post(self, _base_widget):
         self.ids.plot_container.add_widget(self._canvas)
@@ -224,24 +222,3 @@ class TrendsScreen(MDScreen):
         else:
             self.ids.lbl_trend_current.text = "Atual: --"
         self._canvas.set_series(meta, pts)
-
-    # ==================== MOCK PARA TESTE VISUAL ====================
-    def toggle_mock_stream(self):
-        if self._mock_event:
-            self._mock_event.cancel()
-            self._mock_event = None
-            self.ids.btn_mock_trend.text = "Iniciar Simulação"
-        else:
-            self._mock_event = Clock.schedule_interval(self._emit_mock, 0.5)
-            self.ids.btn_mock_trend.text = "Parar Simulação"
-
-    def _emit_mock(self, _dt):
-        self.push_sample(
-            {
-                "ve.temperatura": random.uniform(22.0, 38.0),
-                "ve.vazao": random.uniform(250.0, 520.0),
-                "ve.velocidade": random.uniform(6.0, 14.0),
-                "ve.pit02": random.uniform(180.0, 260.0),
-                "ve.encoder": random.uniform(1100.0, 1500.0),
-            }
-        )

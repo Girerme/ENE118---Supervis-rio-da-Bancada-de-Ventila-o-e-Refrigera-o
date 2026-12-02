@@ -4,7 +4,7 @@
         padding: dp(12)
         spacing: dp(10)
 
-        # Cabeçalho + seletor de variável + botão de teste
+        # Cabeçalho + seletor de variável
         BoxLayout:
             size_hint_y: None
             height: dp(40)
@@ -24,18 +24,12 @@
                 id: var_spinner
                 text: "ve.temperatura (Temp. Saída Ar)"
                 values: root.available_vars
-                size_hint_x: 0.35
+                size_hint_x: 0.50
                 on_text: root.on_select_variable(self.text)
 
             Button:
-                id: btn_mock_trend
-                text: "Iniciar Simulação"
-                size_hint_x: 0.18
-                on_release: root.toggle_mock_stream()
-
-            Button:
                 text: "Limpar"
-                size_hint_x: 0.12
+                size_hint_x: 0.15
                 on_release: root.clear_plot()
 
         # Área do gráfico ISA-101
