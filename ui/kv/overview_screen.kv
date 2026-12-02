@@ -8,37 +8,14 @@
         spacing: dp(10)
 
         # Cabeçalho da tela + botões de teste visual (remover/ocultar após integrar Modbus)
-        BoxLayout:
-            size_hint_y: None
-            height: dp(36)
-            spacing: dp(8)
-
-            Label:
-                text: "VISÃO GERAL DO PROCESSO — VENTILAÇÃO E REFRIGERAÇÃO"
-                bold: True
-                font_size: "15sp"
-                color: 0.15, 0.15, 0.15, 1
-                halign: "left"
-                valign: "middle"
-                text_size: self.size
-
-            Button:
-                text: "Simular Normal"
-                size_hint_x: None
-                width: dp(125)
-                on_release: root.load_mock_normal()
-
-            Button:
-                text: "Simular Alarme"
-                size_hint_x: None
-                width: dp(125)
-                on_release: root.load_mock_alarm()
-
-            Button:
-                text: "Simular Offline"
-                size_hint_x: None
-                width: dp(125)
-                on_release: root.load_mock_offline()
+        Label:
+            text: "VISÃO GERAL DO PROCESSO — VENTILAÇÃO E REFRIGERAÇÃO"
+            bold: True
+            font_size: "15sp"
+            color: 0.15, 0.15, 0.15, 1
+            halign: "left"
+            valign: "middle"
+            text_size: self.size
 
         # ==================== SEÇÃO 1: EQUIPAMENTOS (FLUXO) ====================
         BoxLayout:
@@ -56,7 +33,7 @@
                     radius: [6]
 
             Label:
-                text: "ESTADO DOS EQUIPAMENTOS (FLUXO: ENTRADA → VENTILAÇÃO → CONDICIONAMENTO → SAÍDA)"
+                text: "ESTADO DOS EQUIPAMENTOS (FLUXO: ENTRADA -> VENTILAÇÃO -> CONDICIONAMENTO -> SAÍDA)"
                 size_hint_y: None
                 height: dp(20)
                 bold: True
@@ -153,7 +130,7 @@
                         max_val: 20
                         normal_low: 0
                         normal_high: 15
-                        alarm_low: 0
+                        alarm_low: -1
                         alarm_high: 20
 
                     AnalogBar:
@@ -164,7 +141,7 @@
                         max_val: 700
                         normal_low: 0
                         normal_high: 500
-                        alarm_low: 0
+                        alarm_low: -1
                         alarm_high: 650
 
                     AnalogBar:
@@ -241,5 +218,5 @@
                         max_val: 50
                         normal_low: 2
                         normal_high: 35
-                        alarm_low: 0
+                        alarm_low: -1
                         alarm_high: 45

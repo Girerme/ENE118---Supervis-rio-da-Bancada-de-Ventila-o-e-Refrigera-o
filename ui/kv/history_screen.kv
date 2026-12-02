@@ -4,26 +4,17 @@
         padding: dp(12)
         spacing: dp(10)
 
-        # Cabeçalho + botão de popular dados de teste
-        BoxLayout:
+        # Cabeçalho
+        Label:
+            text: "HISTÓRICO DE MEDIÇÕES (SQLITE / ORM)"
+            bold: True
+            font_size: "15sp"
+            color: 0.15, 0.15, 0.15, 1
             size_hint_y: None
-            height: dp(36)
-            spacing: dp(8)
-
-            Label:
-                text: "HISTÓRICO DE MEDIÇÕES (SQLITE / ORM)"
-                bold: True
-                font_size: "15sp"
-                color: 0.15, 0.15, 0.15, 1
-                halign: "left"
-                valign: "middle"
-                text_size: self.size
-
-            Button:
-                text: "Gerar Dados Teste"
-                size_hint_x: None
-                width: dp(145)
-                on_release: root.seed_mock_history()
+            height: dp(32)
+            halign: "left"
+            valign: "middle"
+            text_size: self.size
 
         # ==================== BARRA DE FILTROS ====================
         BoxLayout:
