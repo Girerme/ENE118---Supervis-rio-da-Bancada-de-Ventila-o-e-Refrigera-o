@@ -31,4 +31,4 @@ STALE_DATA_THRESHOLD = 3.0       # tempo sem atualização para marcar dado como
 # Ordem de bytes/palavras para registradores FP (32-bit float)
 # Ajustar no laboratório se os floats vierem invertidos ("big" ou "little")
 FLOAT_BYTE_ORDER = "big"
-FLOAT_WORD_ORDER = "big"
+FLOAT_WORD_ORDER = "little"
