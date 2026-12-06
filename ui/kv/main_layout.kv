@@ -1,3 +1,4 @@
+#:import PlantScreen ui.screens.plant_screen.PlantScreen
 #:import OverviewScreen ui.screens.overview_screen.OverviewScreen
 #:import ControlScreen ui.screens.control_screen.ControlScreen
 #:import TrendsScreen ui.screens.trends_screen.TrendsScreen
@@ -103,19 +104,22 @@ BoxLayout:
                     size: self.size
 
             NavButton:
-                text: "1. Operação"
+                text: "1. Planta (Sinótico)"
+                on_release: app.switch_screen("plant")
+            NavButton:
+                text: "2. Indicadores"
                 on_release: app.switch_screen("overview")
             NavButton:
-                text: "2. Atuação"
+                text: "3. Atuação"
                 on_release: app.switch_screen("control")
             NavButton:
-                text: "3. Tendências"
+                text: "4. Tendências"
                 on_release: app.switch_screen("trends")
             NavButton:
-                text: "4. Histórico"
+                text: "5. Histórico"
                 on_release: app.switch_screen("history")
             NavButton:
-                text: "5. Conexão"
+                text: "6. Conexão"
                 on_release: app.switch_screen("config")
 
             Widget:  # Espaçador para empurrar botões para o topo
@@ -124,6 +128,8 @@ BoxLayout:
         ScreenManager:
             id: screen_manager
 
+            PlantScreen:
+                name: "plant"
             OverviewScreen:
                 name: "overview"
             ControlScreen:
