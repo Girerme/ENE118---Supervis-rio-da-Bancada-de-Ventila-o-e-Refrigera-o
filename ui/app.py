@@ -39,6 +39,7 @@ class SupervisorioApp(MDApp):
         self._last_connected_ui = None
 
         kv_dir = Path(__file__).parent / "kv"
+        Builder.load_file(str(kv_dir / "plant_screen.kv"))
         Builder.load_file(str(kv_dir / "overview_screen.kv"))
         Builder.load_file(str(kv_dir / "trends_screen.kv"))
         Builder.load_file(str(kv_dir / "history_screen.kv"))
@@ -48,6 +49,7 @@ class SupervisorioApp(MDApp):
 
     def on_start(self):
         sm = self.root.ids.screen_manager
+        self._plant = sm.get_screen("plant")
         self._overview = sm.get_screen("overview")
         self._control = sm.get_screen("control")
         self._trends = sm.get_screen("trends")
@@ -55,6 +57,8 @@ class SupervisorioApp(MDApp):
         self._config = sm.get_screen("config")
 
         # Liga callbacks das telas ao backend
+        self._plant.on_write_tag_callback = self._handle_write_tag
+        self._plant.on_sequence_callback = self._handle_sequence
         self._config.on_connect_callback = self._handle_connect
         self._config.on_disconnect_callback = self._handle_disconnect
         self._control.on_write_tag_callback = self._handle_write_tag
@@ -94,6 +98,8 @@ class SupervisorioApp(MDApp):
         ok, msg = self.sequence_controller.safe_write(tag, value, permissive_group=permissive)
         if not ok:
             self._control.ids.lbl_seq_status.text = msg
+            self._plant.set_sequence_status(msg)
+        return ok, msg
 
     def _handle_sequence(self, mode: str):
         if mode == "start":
@@ -114,9 +120,13 @@ class SupervisorioApp(MDApp):
 
         if not ok:
             self._control.ids.lbl_seq_status.text = msg
+            self._plant.set_sequence_status(msg)
 
     def _on_sequence_log(self, message: str):
-        Clock.schedule_once(lambda _dt: setattr(self._control.ids.lbl_seq_status, "text", message))
+        def _apply(_dt):
+            self._control.ids.lbl_seq_status.text = message
+            self._plant.set_sequence_status(message)
+        Clock.schedule_once(_apply)
 
     # ==================== ATUALIZAÇÃO PERIÓDICA DA UI + ORM ====================
     def _build_flat_data(self, snapshot: dict) -> dict:
@@ -175,6 +185,7 @@ class SupervisorioApp(MDApp):
         flat = self._build_flat_data(snapshot)
 
         # Propaga os dados para as telas
+        self._plant.update_data(flat, is_stale=stale)
         self._overview.update_data(flat, is_stale=stale)
         self._config.update_data(flat, is_stale=stale)
         self._control.update_data(flat, is_stale=stale)
