@@ -145,6 +145,8 @@ class ModbusClientService:
                     raw_word = word_cache[addr]
                     if bit is not None:
                         values[tag_name] = (raw_word >> bit) & 1
+                        if(addr == 1231):
+                            print(addr, "val =",[int(b) for b in format(raw_word, '016b')])  
                     else:
                         values[tag_name] = round(raw_word / div, 3) if div != 1 else raw_word
 

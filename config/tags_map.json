@@ -194,12 +194,12 @@
   },
   "ve.xv_scroll": {
     "address": 1230, "type": "4X", "div": 1, "bit": 0, "access": "R",
-    "unit": "", "priority": false, "invert_logic": true,
+    "unit": "", "priority": false, "invert_logic": false,
     "description": "Válvula XV-01/XV-02 Scroll (0=Aberta, 1=Fechada)"
   },
   "ve.xv_hermetico": {
     "address": 1230, "type": "4X", "div": 1, "bit": 1, "access": "R",
-    "unit": "", "priority": false, "invert_logic": true,
+    "unit": "", "priority": false, "invert_logic": false,
     "description": "Válvula XV-03/XV-04 Hermético (0=Aberta, 1=Fechada)"
   },
   "ve.psl01": {
@@ -224,7 +224,7 @@
   },
   "ve.status_m3": {
     "address": 1230, "type": "4X", "div": 1, "bit": 6, "access": "R",
-    "unit": "", "priority": false, "invert_logic": true,
+    "unit": "", "priority": false, "invert_logic": false,
     "description": "Ventilador Condensador M-03 (0=Ligado, 1=Desligado)"
   },
   "ve.nb_umidificador": {
@@ -234,7 +234,7 @@
   },
   "ve.status_umi": {
     "address": 1231, "type": "4X", "div": 1, "bit": 1, "access": "R",
-    "unit": "", "priority": false, "invert_logic": true,
+    "unit": "", "priority": false, "invert_logic": false,
     "description": "Status Umidificador (0=Ligado, 1=Desligado)"
   },
   "ve.st_aq1": {
@@ -254,7 +254,7 @@
   },
   "ve.st_compressor": {
     "address": 1231, "type": "4X", "div": 1, "bit": 5, "access": "R",
-    "unit": "", "priority": false, "invert_logic": true,
+    "unit": "", "priority": false, "invert_logic": false,
     "description": "Status Compressor Selecionado (0=Ligado, 1=Desligado)"
   },
   "ve.alarme_termo": {
@@ -384,7 +384,7 @@
   },
   "ve.xv5": {
     "address": 1328, "type": "4X", "div": 1, "bit": 7, "access": "R",
-    "unit": "", "priority": false, "invert_logic": true,
+    "unit": "", "priority": false, "invert_logic": false,
     "description": "Status Válvula XV-05 (0=Aberta, 1=Fechada)"
   },
   "ve.desliga_compressor": {
@@ -424,7 +424,7 @@
   },
   "ve.habilita": {
     "address": 1330, "type": "4X", "div": 1, "bit": 3, "access": "R",
-    "unit": "", "priority": false, "invert_logic": true,
+    "unit": "", "priority": false, "invert_logic": false,
     "description": "Indica Motor (0=Rodando, 1=Parado)"
   }
 }
