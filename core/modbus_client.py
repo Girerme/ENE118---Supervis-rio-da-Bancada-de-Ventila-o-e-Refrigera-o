@@ -220,7 +220,6 @@ class ModbusClientService:
 
 
 if __name__ == "__main__":
-    # Teste rápido contra o simulador local (rode simulator/run_simulator.py em outro terminal)
     def print_status(ok, msg):
         print(f"[STATUS] Conectado={ok} | {msg}")
 

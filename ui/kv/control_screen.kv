@@ -90,8 +90,8 @@
 
                         Spinner:
                             id: sp_fan_type
-                            text: "Axial"
-                            values: ["Axial", "Radial"]
+                            text: "Radial"
+                            values: ["Radial", "Axial"]
                             size_hint_x: 0.16
                             disabled: not app.is_connected
                             on_text: root.select_fan_type(self.text)

@@ -61,13 +61,13 @@
     spacing: dp(3)
     canvas.before:
         Color:
-            rgba: (0.72, 0.72, 0.72, 1) if self.is_stale else ((0.95, 0.95, 0.95, 1) if self.is_running else (0.45, 0.47, 0.50, 1))
+            rgba: (0.72, 0.72, 0.72, 1) if self.is_stale else ((0.78, 0.78, 0.78, 1) if not self.is_selected else ((0.95, 0.95, 0.95, 1) if self.is_running else (0.45, 0.47, 0.50, 1)))
         RoundedRectangle:
             pos: self.pos
             size: self.size
             radius: [5]
         Color:
-            rgba: (0.95, 0.75, 0.15, 1) if self.is_stale else ((0.85, 0.12, 0.12, 1) if self.alarm_priority == 1 else ((0.95, 0.75, 0.12, 1) if self.alarm_priority == 2 else (0.20, 0.20, 0.20, 1)))
+            rgba: (0.95, 0.75, 0.15, 1) if self.is_stale else ((0.55, 0.55, 0.55, 1) if not self.is_selected else ((0.85, 0.12, 0.12, 1) if self.alarm_priority == 1 else ((0.95, 0.75, 0.12, 1) if self.alarm_priority == 2 else (0.20, 0.20, 0.20, 1))))
         Line:
             rounded_rectangle: (self.x, self.y, self.width, self.height, 5)
             width: 2.0 if self.alarm_priority > 0 else 1.3
@@ -359,13 +359,13 @@
                         text: "SCROLL"
                         bold: True
                         font_size: "12sp"
-                        color: (0.12, 0.12, 0.12, 1) if (tile_scroll.is_running or tile_scroll.is_stale) else (0.95, 0.95, 0.95, 1)
+                        color: (0.35, 0.35, 0.35, 1) if not tile_scroll.is_selected else ((0.12, 0.12, 0.12, 1) if (tile_scroll.is_running or tile_scroll.is_stale) else (0.95, 0.95, 0.95, 1))
                     AlarmBadge:
                         priority: tile_scroll.alarm_priority
                         size: dp(22), dp(22)
 
                 Label:
-                    text: "DESATUALIZADO" if tile_scroll.is_stale else ("LIGADO" if tile_scroll.is_running else "PARADO")
+                    text: "DESATUALIZADO" if tile_scroll.is_stale else ("" if not tile_scroll.is_selected else ("LIGADO" if tile_scroll.is_running else "PARADO"))
                     font_size: "10sp"
                     bold: True
                     size_hint_y: 0.20
@@ -383,7 +383,7 @@
                     size_hint_y: 0.32
                     spacing: dp(4)
                     Button:
-                        text: "Desl." if tile_scroll.is_running else "Ligar"
+                        text: "Desl." if tile_scroll.is_running else ("Ligar" if tile_scroll.is_selected else "Selecionar")
                         bold: True
                         font_size: "10sp"
                         disabled: not app.is_connected
@@ -406,20 +406,20 @@
                         text: "HERMÉTICO"
                         bold: True
                         font_size: "11sp"
-                        color: (0.12, 0.12, 0.12, 1) if (tile_herm.is_running or tile_herm.is_stale) else (0.95, 0.95, 0.95, 1)
+                        color: (0.35, 0.35, 0.35, 1) if not tile_herm.is_selected else ((0.12, 0.12, 0.12, 1) if (tile_herm.is_running or tile_herm.is_stale) else (0.95, 0.95, 0.95, 1))
                     AlarmBadge:
                         priority: tile_herm.alarm_priority
                         size: dp(22), dp(22)
 
                 Label:
-                    text: "DESATUALIZADO" if tile_herm.is_stale else ("LIGADO" if tile_herm.is_running else "PARADO")
+                    text: "DESATUALIZADO" if tile_herm.is_stale else ("" if not tile_herm.is_selected else ("LIGADO" if tile_herm.is_running else "PARADO"))
                     font_size: "10sp"
                     bold: True
                     size_hint_y: 0.20
                     color: (0.12, 0.12, 0.12, 1) if (tile_herm.is_running or tile_herm.is_stale) else (0.88, 0.88, 0.88, 1)
 
                 Label:
-                    text: "Fixo / Termo."
+                    text: "Fixo / Termo." if tile_herm.is_selected else ""
                     font_size: "10sp"
                     size_hint_y: 0.20
                     color: (0.25, 0.25, 0.25, 1) if (tile_herm.is_running or tile_herm.is_stale) else (0.82, 0.82, 0.82, 1)
@@ -428,7 +428,7 @@
                     size_hint_y: 0.32
                     spacing: dp(4)
                     Button:
-                        text: "Desl." if tile_herm.is_running else "Ligar"
+                        text: "Desl." if tile_herm.is_running else ("Ligar" if tile_herm.is_selected else "Selecionar")
                         bold: True
                         font_size: "10sp"
                         disabled: not app.is_connected

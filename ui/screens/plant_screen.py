@@ -178,6 +178,7 @@ class EquipControlTile(BoxLayout):
     is_running = BooleanProperty(False)
     is_stale = BooleanProperty(True)
     alarm_priority = NumericProperty(0)
+    is_selected = BooleanProperty(True)
 
 
 class PlantScreen(MDScreen):
@@ -226,9 +227,13 @@ class PlantScreen(MDScreen):
 
     def toggle_compressor(self, comp_type: int):
         """comp_type: 0 = Scroll, 1 = Hermético."""
-        self._selected_comp_type = comp_type
+        current_type = int(self._last_data.get("ve.sel_tipo_compressor", self._selected_comp_type))
+        if current_type != comp_type:
+            self._selected_comp_type = comp_type
+            self._emit_write("ve.sel_tipo_compressor", comp_type)
+            return
+
         running = bool(self._last_data.get("compressor_running", False))
-        self._emit_write("ve.sel_tipo_compressor", comp_type)
         if running:
             self._emit_write("ve.liga_compressor", 0)
             self._emit_write("ve.desliga_compressor", 1)
@@ -314,7 +319,7 @@ class PlantScreen(MDScreen):
         self.ids.tile_motor.is_running = fan_on
         self.ids.tile_motor.alarm_priority = int(data.get("ventilador_alarm", 0)) if not is_stale else 0
         self.ids.lbl_motor_metrics.text = (
-            f"{fmt('ve.encoder', 'RPM', 0)} | {fmt('ve.torque_axial1', 'N·m', 1)}"
+            f"{fmt('ve.encoder', 'RPM', 0)} | {fmt('ve.torque_radial1', 'N·m', 1)}"
         )
 
         # Aquecedores e Umidificador
@@ -336,19 +341,22 @@ class PlantScreen(MDScreen):
         self.ids.valve_herm.is_stale = is_stale
         self.ids.valve_herm.is_open = xv_herm_open
 
-        # Compressores Scroll e Hermético
+        # Compressores Scroll e Hermético (exibe estado apenas no selecionado em 1328.1)
         comp_on = bool(data.get("compressor_running", False))
-        scroll_running = comp_on and (xv_scroll_open or (not xv_herm_open and self._selected_comp_type == 0))
-        herm_running = comp_on and (xv_herm_open or (not xv_scroll_open and self._selected_comp_type == 1))
+        comp_type = int(data.get("ve.sel_tipo_compressor", self._selected_comp_type))
+        scroll_sel = (comp_type == 0)
+        herm_sel = (comp_type == 1)
 
         self.ids.tile_scroll.is_stale = is_stale
-        self.ids.tile_scroll.is_running = scroll_running
-        self.ids.tile_scroll.alarm_priority = 1 if (not is_stale and (data.get("ve.psl01") == 1 or data.get("ve.psh01") == 1)) else 0
-        self.ids.lbl_scroll_hz.text = fmt("ve.velocidade_scroll", "Hz", 0)
+        self.ids.tile_scroll.is_selected = scroll_sel
+        self.ids.tile_scroll.is_running = comp_on and scroll_sel
+        self.ids.tile_scroll.alarm_priority = (1 if (not is_stale and scroll_sel and (data.get("ve.psl01") == 1 or data.get("ve.psh01") == 1)) else 0)
+        self.ids.lbl_scroll_hz.text = fmt("ve.velocidade_scroll", "Hz", 0) if (not is_stale and scroll_sel) else ""
 
         self.ids.tile_herm.is_stale = is_stale
-        self.ids.tile_herm.is_running = herm_running
-        self.ids.tile_herm.alarm_priority = 1 if (not is_stale and (data.get("ve.psl02") == 1 or data.get("ve.psh02") == 1)) else 0
+        self.ids.tile_herm.is_selected = herm_sel
+        self.ids.tile_herm.is_running = comp_on and herm_sel
+        self.ids.tile_herm.alarm_priority = (1 if (not is_stale and herm_sel and (data.get("ve.psl02") == 1 or data.get("ve.psh02") == 1)) else 0)
 
         # Condensador M-03
         m3_on = bool(data.get("condensador_running", False))

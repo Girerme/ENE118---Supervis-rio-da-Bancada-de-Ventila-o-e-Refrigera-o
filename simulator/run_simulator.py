@@ -107,7 +107,7 @@ class PlantSimulatorEngine:
         self._write_u16(890, 1 if (fan_running and cmd_tesys == 1) else 0)
 
         # ve.habilita (1330 bit 3, lógica invertida: 0 = Rodando, 1 = Parado)
-        w1330 = _set_bit(self._read_u16(1330), 3, not fan_running)
+        w1330 = _set_bit(self._read_u16(1330), 3, fan_running)
         self._write_u16(1330, w1330)
 
         # Rotação, torque e grandezas elétricas do motor
@@ -201,17 +201,17 @@ class PlantSimulatorEngine:
         baixa_vazao = fan_running and (vazao < 80.0)
 
         w1230 = self._read_u16(1230)
-        w1230 = _set_bit(w1230, 0, not (self.comp_on and comp_type == 0))  # ve.xv_scroll
-        w1230 = _set_bit(w1230, 1, not (self.comp_on and comp_type == 1))  # ve.xv_hermetico
-        w1230 = _set_bit(w1230, 6, not self.comp_on)                        # ve.status_m3
+        w1230 = _set_bit(w1230, 0, self.comp_on and comp_type == 0)  # ve.xv_scroll
+        w1230 = _set_bit(w1230, 1, self.comp_on and comp_type == 1)  # ve.xv_hermetico
+        w1230 = _set_bit(w1230, 6, self.comp_on)                      # ve.status_m3
         self._write_u16(1230, w1230)
 
         w1231 = self._read_u16(1231)
-        w1231 = _set_bit(w1231, 1, not self.umi_on)   # ve.status_umi
-        w1231 = _set_bit(w1231, 2, self.aq1_on)       # ve.st_aq1
-        w1231 = _set_bit(w1231, 3, self.aq2_on)       # ve.st_aq2
-        w1231 = _set_bit(w1231, 4, baixa_vazao)       # ve.baixa_vazao
-        w1231 = _set_bit(w1231, 5, not self.comp_on)  # ve.st_compressor
+        w1231 = _set_bit(w1231, 1, self.umi_on)   # ve.status_umi
+        w1231 = _set_bit(w1231, 2, self.aq1_on)   # ve.st_aq1
+        w1231 = _set_bit(w1231, 3, self.aq2_on)   # ve.st_aq2
+        w1231 = _set_bit(w1231, 4, baixa_vazao)   # ve.baixa_vazao
+        w1231 = _set_bit(w1231, 5, self.comp_on)  # ve.st_compressor
         self._write_u16(1231, w1231)
 
         self._write_u16(731, 65 if self.comp_on else 0)

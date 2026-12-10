@@ -100,13 +100,8 @@ class SequenceController:
         driver: int = 2,
         freq_hz: float = 35.0,
         fv01_pct: float = 100.0,
+        fan_type: int = 0,  # 0 = Radial (padrão), 1 = Axial
     ) -> Tuple[bool, str]:
-        """
-        Partida Segura em thread:
-        1. Seleciona modo manual na pá FV-01 e abre para fv01_pct (%).
-        2. Seleciona driver (1=Soft, 2=Inversor, 3=Direta).
-        3. Se Inversor, ajusta frequência inicial e liga o motor.
-        """
         if not self.dm.is_connected():
             return False, "Supervisório desconectado."
         if self.is_busy:
@@ -115,17 +110,20 @@ class SequenceController:
         self._cancel_event.clear()
         thread = threading.Thread(
             target=self._run_safe_startup,
-            args=(driver, freq_hz, fv01_pct),
+            args=(driver, freq_hz, fv01_pct, fan_type),
             daemon=True,
         )
         thread.start()
         return True, "Partida Segura iniciada."
 
-    def _run_safe_startup(self, driver: int, freq_hz: float, fv01_pct: float) -> None:
+    def _run_safe_startup(
+        self, driver: int, freq_hz: float, fv01_pct: float, fan_type: int = 0
+    ) -> None:
         with self._lock:
             self._busy = True
         try:
-            self._log("Partida Segura [1/4]: abrindo pá FV-01 em modo manual...")
+            self._log("Partida Segura [1/4]: selecionando ventilador Radial e abrindo pá FV-01...")
+            self.dm.write_tag("ve.sel_tipo_ventilador", fan_type)
             self.dm.write_tag("ve.sel_pid", 1)  # 1 = Manual
             self.dm.write_tag("ve.mv_escreve", fv01_pct)
             if self._cancel_event.wait(0.8):

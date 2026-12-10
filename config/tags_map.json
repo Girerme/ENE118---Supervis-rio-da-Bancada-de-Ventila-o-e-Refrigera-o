@@ -358,7 +358,7 @@
     "description": "Atuador PID (0=Válvula, 1=Inversor)"
   },
   "ve.sel_tipo_compressor": {
-    "address": 1328, "type": "4X", "div": 1, "bit": 1, "access": "W",
+    "address": 1328, "type": "4X", "div": 1, "bit": 1, "access": "RW",
     "unit": "", "priority": false, "invert_logic": false,
     "description": "Tipo Compressor (0=Scroll, 1=Hermético)"
   },

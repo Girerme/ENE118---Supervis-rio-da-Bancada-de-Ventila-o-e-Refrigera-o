@@ -82,7 +82,7 @@ class MotorControlPopup(_BasePlantPopup):
         # ---- Bloco 1: Seleções ----
         sel_grid = GridLayout(cols=4, spacing=dp(6), size_hint_y=None, height=dp(64))
         sel_grid.add_widget(_styled_label("Ventilador:", bold=True))
-        self.sp_fan = Spinner(text="Axial", values=("Axial", "Radial"))
+        self.sp_fan = Spinner(text="Radial", values=("Radial", "Axial"))
         self.sp_fan.bind(text=lambda _s, t: self._write("ve.sel_tipo_ventilador", 1 if t == "Axial" else 0))
         sel_grid.add_widget(self.sp_fan)
 
